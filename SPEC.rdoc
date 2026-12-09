@@ -16,7 +16,7 @@ A key without a dot may be present even if not defined in this specification. Ra
 
 === Extension Keys
 
-Servers, middleware, and applications should use a unique prefix followed by a dot and a name for their own data, for example <tt>myapp.state</tt>. The <tt>rack.</tt> prefix is reserved for this specification and the classes that ship with Rack.
+The server and application can store their own data in the environment. These keys should use a unique prefix followed by a dot, such as <tt>myapp.state</tt>. The <tt>rack.</tt> prefix is reserved for this specification and the classes that ship with Rack.
 
 === CGI and Other Request Variables
 
