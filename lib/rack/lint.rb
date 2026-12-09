@@ -170,7 +170,7 @@ module Rack
         ##
         ## === CGI and Other Request Variables
         ##
-        ## Unless an entry below says otherwise, the server must include the listed variable when its value would not be empty.
+        ## The environment is required to include these variables, adopted from {The Common Gateway Interface}[https://datatracker.ietf.org/doc/html/rfc3875] (CGI), except when they'd be empty, but see below.
         ##
         ## ==== <tt>REQUEST_METHOD</tt>
         ##
