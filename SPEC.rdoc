@@ -14,9 +14,9 @@ Incoming HTTP requests are represented using an environment. The environment mus
 
 The environment is required to include these variables, adopted from {The Common Gateway Interface}[https://datatracker.ietf.org/doc/html/rfc3875] (CGI), except when they'd be empty, but see below.
 
-The CGI keys (named without a period) must have +String+ values and are reserved for the Rack specification. If the values for CGI keys contain non-ASCII characters, they should use <tt>ASCII-8BIT</tt> encoding.
+Keys named without a period are CGI keys, and must have +String+ values. If the values for CGI keys contain non-ASCII characters, they should use <tt>ASCII-8BIT</tt> encoding. CGI keys not specified below are implementation-dependent, and future versions of this specification may specify their behavior.
 
-The server and application can store their own data in the environment, too. The keys must contain at least one dot, and should be prefixed uniquely. The prefix <tt>rack.</tt> is reserved for use with the Rack specification and the classes that ship with Rack.
+The server and application can store their own data in the environment, too. These keys should contain at least one dot, and should be prefixed uniquely. The prefix <tt>rack.</tt> is reserved for use with the Rack specification and the classes that ship with Rack.
 
 ==== <tt>REQUEST_METHOD</tt>
 
