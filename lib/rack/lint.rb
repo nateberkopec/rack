@@ -170,11 +170,11 @@ module Rack
         ##
         ## === CGI and Other Request Variables
         ##
-        ## Some of the following variables are adopted from {The Common Gateway Interface}[https://datatracker.ietf.org/doc/html/rfc3875] (CGI). Of the keys in this section, the environment must always include <tt>REQUEST_METHOD</tt>, <tt>QUERY_STRING</tt>, <tt>SERVER_NAME</tt>, and <tt>SERVER_PROTOCOL</tt>. In addition, at least one of <tt>SCRIPT_NAME</tt> and <tt>PATH_INFO</tt> must be present and non-empty. Other keys may be required for a particular request, as described below.
+        ## Some of the following variables are adopted from {The Common Gateway Interface}[https://datatracker.ietf.org/doc/html/rfc3875] (CGI).
         ##
         ## ==== <tt>REQUEST_METHOD</tt>
         ##
-        ## The HTTP request method, such as "GET" or "POST". This cannot ever be an empty string, and so is always required.
+        ## Required. The HTTP request method, such as "GET" or "POST". It must not be empty.
         request_method = assert_required(REQUEST_METHOD)
         unless request_method =~ /\A[0-9A-Za-z!\#$%&'*+.^_`|~-]+\z/
           raise LintError, "REQUEST_METHOD unknown: #{request_method.inspect}"
@@ -183,7 +183,7 @@ module Rack
         ##
         ## ==== <tt>SCRIPT_NAME</tt>
         ##
-        ## The initial portion of the request URL's path that corresponds to the application object, so that the application knows its virtual location. This may be an empty string, if the application corresponds to the root of the server. If non-empty, the string must start with <tt>/</tt>, but should not end with <tt>/</tt>.
+        ## Required and non-empty if <tt>PATH_INFO</tt> is absent or empty; optional otherwise. The initial portion of the request URL's path that corresponds to the application object, so that the application knows its virtual location. This may be an empty string, if the application corresponds to the root of the server. If non-empty, the string must start with <tt>/</tt>, but should not end with <tt>/</tt>.
         if script_name = env[SCRIPT_NAME]
           if script_name != "" && script_name !~ /\A\//
             raise LintError, "SCRIPT_NAME must start with /"
@@ -205,7 +205,7 @@ module Rack
         ##
         ## ==== <tt>PATH_INFO</tt>
         ##
-        ## The remainder of the request URL's "path", designating the virtual "location" of the request's target within the application. This may be an empty string, if the request URL targets the application root and does not have a trailing slash. This value may be percent-encoded when originating from a URL.
+        ## Required and non-empty if <tt>SCRIPT_NAME</tt> is absent or empty; optional otherwise. The remainder of the request URL's "path", designating the virtual "location" of the request's target within the application. This may be an empty string, if the request URL targets the application root and does not have a trailing slash. This value may be percent-encoded when originating from a URL.
         ##
         ## The <tt>PATH_INFO</tt>, if provided, must be a valid request target or an empty string, as defined by {RFC9110}[https://datatracker.ietf.org/doc/html/rfc9110#target.resource].
         case path_info
@@ -235,23 +235,23 @@ module Rack
         ##
         ## ==== <tt>QUERY_STRING</tt>
         ##
-        ## The portion of the request URL that follows the <tt>?</tt>, if any. May be empty, but is always required!
+        ## Required. The portion of the request URL that follows the <tt>?</tt>, if any. The value may be empty.
         assert_required(QUERY_STRING)
 
         ##
         ## ==== <tt>REQUEST_PATH</tt>
         ##
-        ## The server may omit this key. If present, its value is the full path of the request URL, excluding any <tt>QUERY_STRING</tt>. This value may be percent-encoded when originating from a URL.
+        ## Optional. The full path of the request URL, excluding any <tt>QUERY_STRING</tt>. This value may be percent-encoded when originating from a URL.
 
         ##
         ## ==== <tt>REQUEST_URI</tt>
         ##
-        ## The server may omit this key. If present, its value is the request target, as defined by {RFC9110}[https://datatracker.ietf.org/doc/html/rfc9110#target.resource] (or the <tt>:path</tt> pseudo-header in HTTP/2+), including any <tt>QUERY_STRING</tt>. This value may be percent-encoded when originating from a URL.
+        ## Optional. The request target, as defined by {RFC9110}[https://datatracker.ietf.org/doc/html/rfc9110#target.resource] (or the <tt>:path</tt> pseudo-header in HTTP/2+), including any <tt>QUERY_STRING</tt>. This value may be percent-encoded when originating from a URL.
 
         ##
         ## ==== <tt>SERVER_NAME</tt>
         ##
-        ## Must be a valid host, as defined by {RFC3986}[https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.2].
+        ## Required. Must be a valid host, as defined by {RFC3986}[https://datatracker.ietf.org/doc/html/rfc3986#section-3.2.2].
         ##
         ## When combined with <tt>SCRIPT_NAME</tt>, <tt>PATH_INFO</tt>, and <tt>QUERY_STRING</tt>, these variables can be used to reconstruct the original the request URL. Note, however, that <tt>HTTP_HOST</tt>, if present, should be used in preference to <tt>SERVER_NAME</tt> for reconstructing the request URL.
         server_name = assert_required(SERVER_NAME)
@@ -262,7 +262,7 @@ module Rack
         ##
         ## ==== <tt>SERVER_PROTOCOL</tt>
         ##
-        ## The HTTP version used for the request. It must match the regular expression <tt>HTTP\/\d(\.\d)?</tt>.
+        ## Required. The HTTP version used for the request. It must match the regular expression <tt>HTTP\/\d(\.\d)?</tt>.
         server_protocol = assert_required(SERVER_PROTOCOL)
         unless %r{HTTP/\d(\.\d)?}.match?(server_protocol)
           raise LintError, "env[SERVER_PROTOCOL] does not match HTTP/\\d(\\.\\d)?"
@@ -271,7 +271,7 @@ module Rack
         ##
         ## ==== <tt>SERVER_PORT</tt>
         ##
-        ## The port the server is running on, if the server is running on a non-standard port. It must consist of digits only.
+        ## Required if the server is running on a non-standard port; optional otherwise. The port number must consist of digits only.
         ##
         ## The standard ports are:
         ## * 80 for HTTP
@@ -285,13 +285,13 @@ module Rack
         ##
         ## ==== <tt>CONTENT_TYPE</tt>
         ##
-        ## The optional MIME type of the request body, if any.
+        ## Optional. The MIME type of the request body, if any.
         # N.B. We do not validate this field as it is considered user-provided data.
 
         ##
         ## ==== <tt>CONTENT_LENGTH</tt>
         ##
-        ## The length of the request body, if any. It must consist of digits only.
+        ## Optional. The length of the request body, if any. It must consist of digits only.
         if content_length = env["CONTENT_LENGTH"]
           if content_length !~ /\A\d+\z/
             raise LintError, "Invalid CONTENT_LENGTH: #{content_length.inspect}"
