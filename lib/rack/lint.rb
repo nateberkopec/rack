@@ -146,12 +146,9 @@ module Rack
         end
 
         ##
-        ## === CGI Variables
+        ## Every key without a dot must have a +String+ value. If the value contains any non-ASCII bytes, its encoding must be <tt>ASCII-8BIT</tt>.
         ##
-        ## The environment is required to include these variables, adopted from {The Common Gateway Interface}[https://datatracker.ietf.org/doc/html/rfc3875] (CGI), except when they'd be empty, but see below.
-
-        ##
-        ## Keys named without a period are CGI keys, and must have +String+ values. If the values for CGI keys contain non-ASCII characters, they should use <tt>ASCII-8BIT</tt> encoding. CGI keys not specified below are implementation-dependent, and future versions of this specification may specify their behavior.
+        ## An undotted key may be present even if neither this specification nor CGI defines it. Rack does not specify what such a key means, and a future version of this specification may assign it a meaning.
         env.each do |key, value|
           next if key.include?(".") # Skip extensions
           
@@ -167,8 +164,15 @@ module Rack
         end
 
         ##
-        ## The server and application can store their own data in the environment, too. These keys should contain at least one dot, and should be prefixed uniquely. The prefix <tt>rack.</tt> is reserved for use with the Rack specification and the classes that ship with Rack.
-
+        ## === Extension Keys
+        ##
+        ## Servers, middleware, and applications should use a unique prefix followed by a dot and a name for their own data, for example <tt>myapp.state</tt>. The <tt>rack.</tt> prefix is reserved for this specification and the classes that ship with Rack. The <tt>HTTP_</tt> prefix is for request headers, not private data.
+        ##
+        ## === CGI and Other Request Variables
+        ##
+        ## Unless an entry below says otherwise, the server must include the listed variable when its value would not be empty.
+        ##
+        ## Servers may also include other request meta-variables defined by the {Common Gateway Interface (CGI)}[https://datatracker.ietf.org/doc/html/rfc3875#section-4.1], such as <tt>REMOTE_ADDR</tt> or <tt>SERVER_SOFTWARE</tt>. Rack does not require these additional variables. When present, they should have the meanings and formats defined by CGI.
         ##
         ## ==== <tt>REQUEST_METHOD</tt>
         ##
@@ -297,6 +301,10 @@ module Rack
         end
 
         ##
+        ## === HTTP Request Headers
+        ##
+        ## Servers may expose request headers using the {CGI header mapping}[https://datatracker.ietf.org/doc/html/rfc3875#section-4.1.18]: convert the header name to uppercase, replace each hyphen with an underscore, and prepend <tt>HTTP_</tt>. For example, <tt>Accept-Language</tt> maps to <tt>HTTP_ACCEPT_LANGUAGE</tt>. The presence or absence of a mapped key should correspond to the presence or absence of the header in the request. Unless specified otherwise, Rack does not define any further interpretation or validation for these headers.
+        ##
         ## ==== <tt>HTTP_HOST</tt>
         ##
         ## An optional HTTP authority, as defined by {RFC9110}[https://datatracker.ietf.org/doc/html/rfc9110#name-host-and-authority].
@@ -307,11 +315,9 @@ module Rack
         end
 
         ##
-        ## ==== <tt>HTTP_</tt> Headers
+        ## ==== <tt>Content-Type</tt> and <tt>Content-Length</tt>
         ##
-        ## Unless specified above, the environment can contain any number of additional headers, each starting with <tt>HTTP_</tt>. The presence or absence of these variables should correspond with the presence or absence of the appropriate HTTP header in the request, and those headers have no specific interpretation or validation by the Rack specification. However, there are many standard HTTP headers that have a specific meaning in the context of a request; see {RFC3875 section 4.1.18}[https://tools.ietf.org/html/rfc3875#section-4.1.18] for more details.
-        ##
-        ## For compatibility with the CGI specifiction, the environment must not contain the keys <tt>HTTP_CONTENT_TYPE</tt> or <tt>HTTP_CONTENT_LENGTH</tt>. Instead, the keys <tt>CONTENT_TYPE</tt> and <tt>CONTENT_LENGTH</tt> must be used.
+        ## These headers map to <tt>CONTENT_TYPE</tt> and <tt>CONTENT_LENGTH</tt>, respectively. The environment must not contain <tt>HTTP_CONTENT_TYPE</tt> or <tt>HTTP_CONTENT_LENGTH</tt>.
         %w[HTTP_CONTENT_TYPE HTTP_CONTENT_LENGTH].each do |header|
           if env.include?(header)
             raise LintError, "env contains #{header}, must use #{header[5..-1]}"

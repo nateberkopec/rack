@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file. For info on
 
 ### SPEC Changes
 
-- Clarify that CGI keys not specified by SPEC are implementation-dependent and only need `String` values, rather than being forbidden. ([#2404](https://github.com/rack/rack/issues/2404), [@nateberkopec](https://github.com/nateberkopec))
+- Clarify which request environment keys Rack defines, how servers may use other CGI variables, and why extensions should use dotted names. ([#2404](https://github.com/rack/rack/issues/2404), [@nateberkopec](https://github.com/nateberkopec))
 - Define `rack.response_finished` callback arguments more strictly. ([#2365](https://github.com/rack/rack/pull/2365), [@skipkayhil](https://github.com/skipkayhil))
 
 ### Added
